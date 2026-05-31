@@ -8,13 +8,13 @@ import (
 
 // App struct
 type App struct {
-	ctx     context.Context
-	recipes map[string]Recipe
+	ctx   context.Context
+	items map[string]Item
 }
 
 // NewApp creates a new App application struct
 func NewApp() *App {
-	return &App{recipes: initRecipes()}
+	return &App{items: initItems()}
 }
 
 // startup is called when the app starts. The context is saved
@@ -31,6 +31,7 @@ func (a *App) Greet(name string) string {
 type ResourceEntry struct {
 	ID       string
 	Name     string
+	Machine  MachineType
 	Quantity int
 }
 
@@ -49,7 +50,7 @@ func toEntries(m map[string]int) []ResourceEntry {
 }
 
 func (a *App) expand(id string, qty int, raw, processed, intermediates map[string]int) {
-	recipe, ok := a.recipes[id]
+	recipe, ok := a.items[id]
 	if !ok {
 		return
 	}
@@ -72,9 +73,9 @@ func (a *App) Calculate(id string, qty int) (CalculationResult, error) {
 	processed := map[string]int{}
 	intermediates := map[string]int{}
 
-	_, ok := a.recipes[id]
+	_, ok := a.items[id]
 	if !ok {
-		return CalculationResult{}, errors.New("unknown recipe")
+		return CalculationResult{}, errors.New("unknown item")
 	}
 
 	a.expand(id, qty, raw, processed, intermediates)
@@ -86,10 +87,10 @@ func (a *App) Calculate(id string, qty int) (CalculationResult, error) {
 	}, nil
 }
 
-func (a *App) GetRecipes() []Recipe {
-	recipes := make([]Recipe, 0, len(a.recipes))
-	for _, entry := range a.recipes {
-		recipes = append(recipes, entry)
+func (a *App) GetItems() []Item {
+	items := make([]Item, 0, len(a.items))
+	for _, entry := range a.items {
+		items = append(items, entry)
 	}
-	return recipes
+	return items
 }
