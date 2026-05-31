@@ -9,7 +9,7 @@ import (
 // App struct
 type App struct {
 	ctx   context.Context
-	items map[string]Item
+	items map[ItemID]Item
 }
 
 // NewApp creates a new App application struct
@@ -28,62 +28,52 @@ func (a *App) Greet(name string) string {
 	return fmt.Sprintf("Hello %s, It's show time!", name)
 }
 
-type ResourceEntry struct {
-	ID       string
-	Name     string
-	Machine  MachineType
-	Quantity int
-}
-
 type CalculationResult struct {
-	Raw          []ResourceEntry
-	Processed    []ResourceEntry
-	Intermediate []ResourceEntry
+	Item   Ingredient
+	ByTier map[int][]Ingredient
 }
 
-func toEntries(m map[string]int) []ResourceEntry {
-	entries := make([]ResourceEntry, 0, len(m))
-	for id, qty := range m {
-		entries = append(entries, ResourceEntry{ID: id, Quantity: qty})
+func toEntries(m map[int]map[ItemID]int) map[int][]Ingredient {
+	r := map[int][]Ingredient{}
+	for i, tier := range m {
+		layer := make([]Ingredient, 0, len(tier))
+		for id, qty := range tier {
+			layer = append(layer, Ingredient{ID: id, Quantity: qty})
+		}
+		r[i] = layer
 	}
-	return entries
+	return r
 }
 
-func (a *App) expand(id string, qty int, raw, processed, intermediates map[string]int) {
-	recipe, ok := a.items[id]
+func (a *App) expand(id ItemID, qty int, m map[int]map[ItemID]int) {
+	item, ok := a.items[id]
 	if !ok {
 		return
 	}
-	for _, i := range recipe.Ingredients {
-		total := i.Quantity * qty
-		switch i.Type {
-		case Raw:
-			raw[i.ID] += total
-		case Processed:
-			processed[i.ID] += total
-		case Craftable:
-			intermediates[i.ID] += total
-			a.expand(i.ID, total, raw, processed, intermediates)
+
+	for _, i := range item.Recipe {
+		ing := a.items[i.ID]
+		if m[ing.Tier] == nil {
+			m[ing.Tier] = map[ItemID]int{}
 		}
+		m[ing.Tier][i.ID] += qty
+		a.expand(i.ID, i.Quantity*qty, m)
 	}
 }
 
-func (a *App) Calculate(id string, qty int) (CalculationResult, error) {
-	raw := map[string]int{}
-	processed := map[string]int{}
-	intermediates := map[string]int{}
-
+func (a *App) Calculate(id ItemID, qty int) (CalculationResult, error) {
 	_, ok := a.items[id]
 	if !ok {
 		return CalculationResult{}, errors.New("unknown item")
 	}
 
-	a.expand(id, qty, raw, processed, intermediates)
+	m := map[int]map[ItemID]int{}
+
+	a.expand(id, qty, m)
 
 	return CalculationResult{
-		Raw:          toEntries(raw),
-		Processed:    toEntries(processed),
-		Intermediate: toEntries(intermediates),
+		Item:   Ingredient{ID: id, Quantity: qty},
+		ByTier: toEntries(m),
 	}, nil
 }
 

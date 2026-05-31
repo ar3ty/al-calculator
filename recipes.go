@@ -5,7 +5,7 @@ type MachineType int
 const (
 	Starter MachineType = iota
 	WireMaker
-	GearCutter
+	Cutter
 	HydraulicPress
 	Furnace
 	CableMaker
@@ -19,7 +19,7 @@ const (
 )
 
 type Item struct {
-	ID        string
+	ID        ItemID
 	Name      string
 	Machine   MachineType
 	SellPrice int
@@ -28,680 +28,775 @@ type Item struct {
 }
 
 type Ingredient struct {
-	ID       string
+	ID       ItemID
 	Quantity int
 }
 
-func initItems() map[string]Item {
-	r := map[string]Item{}
+type ItemID string
 
-	r["aluminium"] = Item{
-		ID:        "aluminium",
+const (
+	ItemAluminium ItemID = "aluminium"
+	ItemCopper           = "copper"
+	ItemDiamond          = "diamond"
+	ItemGold             = "gold"
+	ItemIron             = "iron"
+	ItemPlutonium        = "plutonium"
+	ItemUranium          = "uranium"
+
+	ItemAluminiumWire = "aluminium_wire"
+	ItemCopperWire    = "copper_wire"
+	ItemDiamondWire   = "diamond_wire"
+	ItemGoldWire      = "gold_wire"
+	ItemIronWire      = "iron_wire"
+	ItemPlutoniumWire = "plutonium_wire"
+	ItemUraniumWire   = "uranium_wire"
+
+	ItemAluminiumGear = "aluminium_gear"
+	ItemCopperGear    = "copper_gear"
+	ItemDiamondGear   = "diamond_gear"
+	ItemGoldGear      = "gold_gear"
+	ItemIronGear      = "iron_gear"
+
+	ItemAluminiumLiquid = "aluminium_liquid"
+	ItemCopperLiquid    = "copper_liquid"
+	ItemDiamondLiquid   = "diamond_liquid"
+	ItemGoldLiquid      = "gold_liquid"
+	ItemIronLiquid      = "iron_liquid"
+
+	ItemAluminiumPlate = "aluminium_plate"
+	ItemCopperPlate    = "copper_plate"
+	ItemDiamondPlate   = "diamond_plate"
+	ItemGoldPlate      = "gold_plate"
+	ItemIronPlate      = "iron_plate"
+
+	ItemAluminiumCable = "aluminium_cable"
+	ItemCopperCable    = "copper_cable"
+	ItemDiamondCable   = "diamond_cable"
+	ItemGoldCable      = "gold_cable"
+	ItemIronCable      = "iron_cable"
+	ItemPlutoniumCable = "plutonium_cable"
+	ItemUraniumCable   = "uranium_cable"
+
+	ItemPlutoniumRefined = "plutonium_refined"
+	ItemUraniumRefined   = "uranium_refined"
+
+	ItemServerRack    = "server_rack"
+	ItemCircuit       = "circuit"
+	ItemElectricBoard = "electric_board"
+	ItemHeaterPlate   = "heater_plate"
+	ItemBattery       = "battery"
+	ItemEngine        = "engine"
+	ItemSolarCell     = "solar_cell"
+
+	ItemProcessor      = "processor"
+	ItemFan            = "fan"
+	ItemPowerSupply    = "power_supply"
+	ItemSolarPanel     = "solar_panel"
+	ItemAdvancedEngine = "advanced_engine"
+	ItemLaser          = "laser"
+	ItemComputer       = "computer"
+
+	ItemSuperComputer  = "super_computer"
+	ItemElectricEngine = "electric_engine"
+	ItemAIRobotArms    = "ai_robot_arms"
+	ItemAIProcessor    = "ai_processor"
+	ItemAIRobotHead    = "ai_robot_head"
+	ItemAIRobotBody    = "ai_robot_body"
+	ItemAIRobot        = "ai_robot"
+
+	ItemPlutoniumCell    = "plutonium_cell"
+	ItemUraniumCell      = "uranium_cell"
+	ItemPlutoniumCircuit = "plutonium_circuit"
+	ItemUraniumCircuit   = "uranium_circuit"
+	ItemExplosive        = "explosive"
+	ItemTrigger          = "trigger"
+	ItemNuclearCell      = "nuclear_cell"
+	ItemNuclearCircuit   = "nuclear_circuit"
+
+	ItemNuclearCore      = "nuclear_core"
+	ItemIgnitionSystem   = "ignition_system"
+	ItemNuclearProcessor = "nuclear_processor"
+	ItemAtomicBomb       = "atomic_bomb"
+	ItemAIRobotBomber    = "ai_robot_bomber"
+)
+
+func initItems() map[ItemID]Item {
+	r := map[ItemID]Item{}
+
+	r[ItemAluminium] = Item{
+		ID:        ItemAluminium,
 		Name:      "Aluminium",
 		Machine:   Starter,
 		SellPrice: 80,
 	}
-	r["copper"] = Item{
-		ID:        "copper",
+	r[ItemCopper] = Item{
+		ID:        ItemCopper,
 		Name:      "Copper",
 		Machine:   Starter,
 		SellPrice: 80,
 	}
-	r["diamond"] = Item{
-		ID:        "diamond",
+	r[ItemDiamond] = Item{
+		ID:        ItemDiamond,
 		Name:      "Diamond",
 		Machine:   Starter,
 		SellPrice: 80,
 	}
-	r["gold"] = Item{
-		ID:        "gold",
+	r[ItemGold] = Item{
+		ID:        ItemGold,
 		Name:      "Gold",
 		Machine:   Starter,
 		SellPrice: 80,
 	}
-	r["iron"] = Item{
-		ID:        "iron",
+	r[ItemIron] = Item{
+		ID:        ItemIron,
 		Name:      "Iron",
 		Machine:   Starter,
 		SellPrice: 80,
 	}
-	r["plutonium"] = Item{
-		ID:        "plutonium",
+	r[ItemPlutonium] = Item{
+		ID:        ItemPlutonium,
 		Name:      "Plutonium",
 		Machine:   RadioactiveStarter,
 		SellPrice: 4_000,
 	}
-	r["uranium"] = Item{
-		ID:        "uranium",
+	r[ItemUranium] = Item{
+		ID:        ItemUranium,
 		Name:      "Uranium",
 		Machine:   RadioactiveStarter,
 		SellPrice: 4_000,
 	}
 
-	r["aluminium_wire"] = Item{
-		ID:        "aluminium_wire",
+	r[ItemAluminiumWire] = Item{
+		ID:        ItemAluminiumWire,
 		Name:      "Aluminium Wire",
 		Machine:   WireMaker,
 		SellPrice: 150,
-		Recipe:    []Ingredient{{ID: "aluminium", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemAluminium, Quantity: 1}},
 	}
-	r["copper_wire"] = Item{
-		ID:        "copper_wire",
+	r[ItemCopperWire] = Item{
+		ID:        ItemCopperWire,
 		Name:      "Copper Wire",
 		Machine:   WireMaker,
 		SellPrice: 150,
-		Recipe:    []Ingredient{{ID: "copper", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemCopper, Quantity: 1}},
 	}
-	r["diamond_wire"] = Item{
-		ID:        "diamond_wire",
+	r[ItemDiamondWire] = Item{
+		ID:        ItemDiamondWire,
 		Name:      "Diamond Wire",
 		Machine:   WireMaker,
 		SellPrice: 150,
-		Recipe:    []Ingredient{{ID: "diamond", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemDiamond, Quantity: 1}},
 	}
-	r["gold_wire"] = Item{
-		ID:        "gold_wire",
+	r[ItemGoldWire] = Item{
+		ID:        ItemGoldWire,
 		Name:      "Gold Wire",
 		Machine:   WireMaker,
 		SellPrice: 150,
-		Recipe:    []Ingredient{{ID: "gold", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemGold, Quantity: 1}},
 	}
-	r["iron_wire"] = Item{
-		ID:        "iron_wire",
+	r[ItemIronWire] = Item{
+		ID:        ItemIronWire,
 		Name:      "Iron Wire",
 		Machine:   WireMaker,
 		SellPrice: 150,
-		Recipe:    []Ingredient{{ID: "iron", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemIron, Quantity: 1}},
 	}
-	r["plutonium_wire"] = Item{
-		ID:        "plutonium_wire",
+	r[ItemPlutoniumWire] = Item{
+		ID:        ItemPlutoniumWire,
 		Name:      "Plutonium Wire",
 		Machine:   WireMaker,
 		SellPrice: 12_000,
-		Recipe:    []Ingredient{{ID: "plutonium", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemPlutonium, Quantity: 1}},
 	}
-	r["uranium_wire"] = Item{
-		ID:        "uranium_wire",
+	r[ItemUraniumWire] = Item{
+		ID:        ItemUraniumWire,
 		Name:      "Uranium Wire",
 		Machine:   WireMaker,
 		SellPrice: 12_000,
-		Recipe:    []Ingredient{{ID: "uranium", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemUranium, Quantity: 1}},
 	}
 
-	r["aluminium_gear"] = Item{
-		ID:        "aluminium_gear",
+	r[ItemAluminiumGear] = Item{
+		ID:        ItemAluminiumGear,
 		Name:      "Aluminium Gear",
-		Machine:   GearCutter,
+		Machine:   Cutter,
 		SellPrice: 200,
-		Recipe:    []Ingredient{{ID: "aluminium", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemAluminium, Quantity: 1}},
 	}
-	r["copper_gear"] = Item{
-		ID:        "copper_gear",
+	r[ItemCopperGear] = Item{
+		ID:        ItemCopperGear,
 		Name:      "Copper Gear",
-		Machine:   GearCutter,
+		Machine:   Cutter,
 		SellPrice: 200,
-		Recipe:    []Ingredient{{ID: "copper", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemCopper, Quantity: 1}},
 	}
-	r["diamond_gear"] = Item{
-		ID:        "diamond_gear",
+	r[ItemDiamondGear] = Item{
+		ID:        ItemDiamondGear,
 		Name:      "Diamond Gear",
-		Machine:   GearCutter,
+		Machine:   Cutter,
 		SellPrice: 200,
-		Recipe:    []Ingredient{{ID: "diamond", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemDiamond, Quantity: 1}},
 	}
-	r["gold_gear"] = Item{
-		ID:        "gold_gear",
+	r[ItemGoldGear] = Item{
+		ID:        ItemGoldGear,
 		Name:      "Gold Gear",
-		Machine:   GearCutter,
+		Machine:   Cutter,
 		SellPrice: 200,
-		Recipe:    []Ingredient{{ID: "gold", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemGold, Quantity: 1}},
 	}
-	r["iron_gear"] = Item{
-		ID:        "iron_gear",
+	r[ItemIronGear] = Item{
+		ID:        ItemIronGear,
 		Name:      "Iron Gear",
-		Machine:   GearCutter,
+		Machine:   Cutter,
 		SellPrice: 200,
-		Recipe:    []Ingredient{{ID: "iron", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemIron, Quantity: 1}},
 	}
 
-	r["aluminium_liquid"] = Item{
-		ID:        "aluminium_liquid",
+	r[ItemAluminiumLiquid] = Item{
+		ID:        ItemAluminiumLiquid,
 		Name:      "Aluminium Liquid",
 		Machine:   Furnace,
 		SellPrice: 200,
-		Recipe:    []Ingredient{{ID: "aluminium", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemAluminium, Quantity: 1}},
 	}
-	r["copper_liquid"] = Item{
-		ID:        "copper_liquid",
+	r[ItemCopperLiquid] = Item{
+		ID:        ItemCopperLiquid,
 		Name:      "Copper Liquid",
 		Machine:   Furnace,
 		SellPrice: 200,
-		Recipe:    []Ingredient{{ID: "copper", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemCopper, Quantity: 1}},
 	}
-	r["diamond_liquid"] = Item{
-		ID:        "diamond_liquid",
+	r[ItemDiamondLiquid] = Item{
+		ID:        ItemDiamondLiquid,
 		Name:      "Diamond Liquid",
 		Machine:   Furnace,
 		SellPrice: 200,
-		Recipe:    []Ingredient{{ID: "diamond", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemDiamond, Quantity: 1}},
 	}
-	r["gold_liquid"] = Item{
-		ID:        "gold_liquid",
+	r[ItemGoldLiquid] = Item{
+		ID:        ItemGoldLiquid,
 		Name:      "Gold Liquid",
 		Machine:   Furnace,
 		SellPrice: 200,
-		Recipe:    []Ingredient{{ID: "gold", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemGold, Quantity: 1}},
 	}
-	r["iron_liquid"] = Item{
-		ID:        "iron_liquid",
+	r[ItemIronLiquid] = Item{
+		ID:        ItemIronLiquid,
 		Name:      "Iron Liquid",
 		Machine:   Furnace,
 		SellPrice: 200,
-		Recipe:    []Ingredient{{ID: "iron", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemIron, Quantity: 1}},
 	}
 
-	r["aluminium_plate"] = Item{
-		ID:        "aluminium_plate",
+	r[ItemAluminiumPlate] = Item{
+		ID:        ItemAluminiumPlate,
 		Name:      "Aluminium Plate",
 		Machine:   HydraulicPress,
 		SellPrice: 350,
-		Recipe:    []Ingredient{{ID: "aluminium", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemAluminium, Quantity: 1}},
 	}
-	r["copper_plate"] = Item{
-		ID:        "copper_plate",
+	r[ItemCopperPlate] = Item{
+		ID:        ItemCopperPlate,
 		Name:      "Copper Plate",
 		Machine:   HydraulicPress,
 		SellPrice: 350,
-		Recipe:    []Ingredient{{ID: "copper", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemCopper, Quantity: 1}},
 	}
-	r["diamond_plate"] = Item{
-		ID:        "diamond_plate",
+	r[ItemDiamondPlate] = Item{
+		ID:        ItemDiamondPlate,
 		Name:      "Diamond Plate",
 		Machine:   HydraulicPress,
 		SellPrice: 350,
-		Recipe:    []Ingredient{{ID: "diamond", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemDiamond, Quantity: 1}},
 	}
-	r["gold_plate"] = Item{
-		ID:        "gold_plate",
+	r[ItemGoldPlate] = Item{
+		ID:        ItemGoldPlate,
 		Name:      "Gold Plate",
 		Machine:   HydraulicPress,
 		SellPrice: 350,
-		Recipe:    []Ingredient{{ID: "gold", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemGold, Quantity: 1}},
 	}
-	r["iron_plate"] = Item{
-		ID:        "iron_plate",
+	r[ItemIronPlate] = Item{
+		ID:        ItemIronPlate,
 		Name:      "Iron Plate",
 		Machine:   HydraulicPress,
 		SellPrice: 350,
-		Recipe:    []Ingredient{{ID: "iron", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemIron, Quantity: 1}},
 	}
 
-	r["aluminium_cable"] = Item{
-		ID:        "aluminium_cable",
+	r[ItemAluminiumCable] = Item{
+		ID:        ItemAluminiumCable,
 		Name:      "Aluminium Cable",
 		Machine:   CableMaker,
 		SellPrice: 600,
-		Recipe:    []Ingredient{{ID: "aluminium_wire", Quantity: 3}},
+		Recipe:    []Ingredient{{ID: ItemAluminiumWire, Quantity: 3}},
 	}
-	r["copper_cable"] = Item{
-		ID:        "copper_cable",
+	r[ItemCopperCable] = Item{
+		ID:        ItemCopperCable,
 		Name:      "Copper Cable",
 		Machine:   CableMaker,
 		SellPrice: 600,
-		Recipe:    []Ingredient{{ID: "copper_wire", Quantity: 3}},
+		Recipe:    []Ingredient{{ID: ItemCopperWire, Quantity: 3}},
 	}
-	r["diamond_cable"] = Item{
-		ID:        "diamond_cable",
+	r[ItemDiamondCable] = Item{
+		ID:        ItemDiamondCable,
 		Name:      "Diamond Cable",
 		Machine:   CableMaker,
 		SellPrice: 600,
-		Recipe:    []Ingredient{{ID: "diamond_wire", Quantity: 3}},
+		Recipe:    []Ingredient{{ID: ItemDiamondWire, Quantity: 3}},
 	}
-	r["gold_cable"] = Item{
-		ID:        "gold_cable",
+	r[ItemGoldCable] = Item{
+		ID:        ItemGoldCable,
 		Name:      "Gold Cable",
 		Machine:   CableMaker,
 		SellPrice: 600,
-		Recipe:    []Ingredient{{ID: "gold_wire", Quantity: 3}},
+		Recipe:    []Ingredient{{ID: ItemGoldWire, Quantity: 3}},
 	}
-	r["iron_cable"] = Item{
-		ID:        "iron_cable",
+	r[ItemIronCable] = Item{
+		ID:        ItemIronCable,
 		Name:      "Iron Cable",
 		Machine:   CableMaker,
 		SellPrice: 600,
-		Recipe:    []Ingredient{{ID: "iron_wire", Quantity: 3}},
+		Recipe:    []Ingredient{{ID: ItemIronWire, Quantity: 3}},
 	}
-	r["plutonium_cable"] = Item{
-		ID:        "plutonium_cable",
+	r[ItemPlutoniumCable] = Item{
+		ID:        ItemPlutoniumCable,
 		Name:      "Plutonium Cable",
 		Machine:   CableMaker,
 		SellPrice: 12_000,
-		Recipe:    []Ingredient{{ID: "plutonium_wire", Quantity: 3}},
+		Recipe:    []Ingredient{{ID: ItemPlutoniumWire, Quantity: 3}},
 	}
-	r["uranium_cable"] = Item{
-		ID:        "uranium_cable",
+	r[ItemUraniumCable] = Item{
+		ID:        ItemUraniumCable,
 		Name:      "Uranium Cable",
 		Machine:   CableMaker,
 		SellPrice: 12_000,
-		Recipe:    []Ingredient{{ID: "uranium_wire", Quantity: 3}},
+		Recipe:    []Ingredient{{ID: ItemUraniumWire, Quantity: 3}},
 	}
 
-	r["plutonium_refined"] = Item{
-		ID:        "plutonium_refined",
+	r[ItemPlutoniumRefined] = Item{
+		ID:        ItemPlutoniumRefined,
 		Name:      "Plutonium Refined",
 		Machine:   Refinery,
 		SellPrice: 12_000,
-		Recipe:    []Ingredient{{ID: "plutonium", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemPlutonium, Quantity: 1}},
 	}
-	r["uranium_refined"] = Item{
-		ID:        "uranium_refined",
+	r[ItemUraniumRefined] = Item{
+		ID:        ItemUraniumRefined,
 		Name:      "Uranium Refined",
 		Machine:   Refinery,
 		SellPrice: 12_000,
-		Recipe:    []Ingredient{{ID: "uranium", Quantity: 1}},
+		Recipe:    []Ingredient{{ID: ItemUranium, Quantity: 1}},
 	}
 
-	r["server_rack"] = Item{
-		ID:        "server_rack",
+	r[ItemServerRack] = Item{
+		ID:        ItemServerRack,
 		Name:      "Server Rack",
 		Machine:   CrafterMK1,
 		SellPrice: 320,
 		Recipe: []Ingredient{
-			{ID: "aluminium", Quantity: 1},
-			{ID: "iron", Quantity: 1},
+			{ID: ItemAluminium, Quantity: 1},
+			{ID: ItemIron, Quantity: 1},
 		},
 	}
-	r["circuit"] = Item{
-		ID:        "circuit",
+	r[ItemCircuit] = Item{
+		ID:        ItemCircuit,
 		Name:      "Circuit",
 		Machine:   CrafterMK1,
 		SellPrice: 460,
 		Recipe: []Ingredient{
-			{ID: "copper_wire", Quantity: 1},
-			{ID: "gold", Quantity: 1},
+			{ID: ItemCopperWire, Quantity: 1},
+			{ID: ItemGold, Quantity: 1},
 		},
 	}
-	r["electric_board"] = Item{
-		ID:        "electric_board",
+	r[ItemElectricBoard] = Item{
+		ID:        ItemElectricBoard,
 		Name:      "Electric Board",
 		Machine:   CrafterMK1,
 		SellPrice: 460,
 		Recipe: []Ingredient{
-			{ID: "copper_wire", Quantity: 1},
-			{ID: "aluminium", Quantity: 1},
+			{ID: ItemCopperWire, Quantity: 1},
+			{ID: ItemAluminium, Quantity: 1},
 		},
 	}
-	r["heater_plate"] = Item{
-		ID:        "heater_plate",
+	r[ItemHeaterPlate] = Item{
+		ID:        ItemHeaterPlate,
 		Name:      "Heater Plate",
 		Machine:   CrafterMK1,
 		SellPrice: 460,
 		Recipe: []Ingredient{
-			{ID: "iron_wire", Quantity: 1},
-			{ID: "aluminium", Quantity: 1},
+			{ID: ItemIronWire, Quantity: 1},
+			{ID: ItemAluminium, Quantity: 1},
 		},
 	}
-	r["battery"] = Item{
-		ID:        "battery",
+	r[ItemBattery] = Item{
+		ID:        ItemBattery,
 		Name:      "Battery",
 		Machine:   CrafterMK1,
 		SellPrice: 560,
 		Recipe: []Ingredient{
-			{ID: "copper_liquid", Quantity: 1},
-			{ID: "copper", Quantity: 1},
+			{ID: ItemCopperLiquid, Quantity: 1},
+			{ID: ItemCopper, Quantity: 1},
 		},
 	}
-	r["engine"] = Item{
-		ID:        "engine",
+	r[ItemEngine] = Item{
+		ID:        ItemEngine,
 		Name:      "Engine",
 		Machine:   CrafterMK1,
 		SellPrice: 560,
 		Recipe: []Ingredient{
-			{ID: "iron_gear", Quantity: 1},
-			{ID: "iron", Quantity: 1},
+			{ID: ItemIronGear, Quantity: 1},
+			{ID: ItemIron, Quantity: 1},
 		},
 	}
-	r["solar_cell"] = Item{
-		ID:        "solar_cell",
+	r[ItemSolarCell] = Item{
+		ID:        ItemSolarCell,
 		Name:      "Solar Cell",
 		Machine:   CrafterMK1,
 		SellPrice: 560,
 		Recipe: []Ingredient{
-			{ID: "diamond_liquid", Quantity: 1},
-			{ID: "gold", Quantity: 1},
+			{ID: ItemDiamondLiquid, Quantity: 1},
+			{ID: ItemGold, Quantity: 1},
 		},
 	}
 
-	r["processor"] = Item{
-		ID:        "processor",
+	r[ItemProcessor] = Item{
+		ID:        ItemProcessor,
 		Name:      "Processor",
 		Machine:   CrafterMK2,
 		SellPrice: 4_530,
 		Recipe: []Ingredient{
-			{ID: "circuit", Quantity: 1},
-			{ID: "gold_liquid", Quantity: 3},
-			{ID: "diamond_wire", Quantity: 3},
+			{ID: ItemCircuit, Quantity: 1},
+			{ID: ItemGoldLiquid, Quantity: 3},
+			{ID: ItemDiamondWire, Quantity: 3},
 		},
 	}
-	r["fan"] = Item{
-		ID:        "fan",
+	r[ItemFan] = Item{
+		ID:        ItemFan,
 		Name:      "Fan",
 		Machine:   CrafterMK2,
 		SellPrice: 4_620,
 		Recipe: []Ingredient{
-			{ID: "circuit", Quantity: 1},
-			{ID: "diamond_gear", Quantity: 3},
-			{ID: "aluminium", Quantity: 6},
+			{ID: ItemCircuit, Quantity: 1},
+			{ID: ItemDiamondGear, Quantity: 3},
+			{ID: ItemAluminium, Quantity: 6},
 		},
 	}
-	r["power_supply"] = Item{
-		ID:        "power_supply",
+	r[ItemPowerSupply] = Item{
+		ID:        ItemPowerSupply,
 		Name:      "Power Supply",
 		Machine:   CrafterMK2,
 		SellPrice: 4_620,
 		Recipe: []Ingredient{
-			{ID: "circuit", Quantity: 1},
-			{ID: "diamond", Quantity: 6},
-			{ID: "aluminium_liquid", Quantity: 3},
+			{ID: ItemCircuit, Quantity: 1},
+			{ID: ItemDiamond, Quantity: 6},
+			{ID: ItemAluminiumLiquid, Quantity: 3},
 		},
 	}
-	r["solar_panel"] = Item{
-		ID:        "solar_panel",
+	r[ItemSolarPanel] = Item{
+		ID:        ItemSolarPanel,
 		Name:      "Solar Panel",
 		Machine:   CrafterMK2,
 		SellPrice: 7_500,
 		Recipe: []Ingredient{
-			{ID: "solar_cell", Quantity: 2},
-			{ID: "circuit", Quantity: 1},
-			{ID: "electric_board", Quantity: 2},
+			{ID: ItemSolarCell, Quantity: 2},
+			{ID: ItemCircuit, Quantity: 1},
+			{ID: ItemElectricBoard, Quantity: 2},
 		},
 	}
 
-	r["advanced_engine"] = Item{
-		ID:        "advanced_engine",
+	r[ItemAdvancedEngine] = Item{
+		ID:        ItemAdvancedEngine,
 		Name:      "Advanced Engine",
 		Machine:   CrafterMK2,
 		SellPrice: 17_700,
 		Recipe: []Ingredient{
-			{ID: "engine", Quantity: 5},
-			{ID: "circuit", Quantity: 5},
-			{ID: "diamond", Quantity: 5},
+			{ID: ItemEngine, Quantity: 5},
+			{ID: ItemCircuit, Quantity: 5},
+			{ID: ItemDiamond, Quantity: 5},
 		},
 	}
-	r["laser"] = Item{
-		ID:        "laser",
+	r[ItemLaser] = Item{
+		ID:        ItemLaser,
 		Name:      "Laser",
 		Machine:   CrafterMK2,
 		SellPrice: 18_300,
 		Recipe: []Ingredient{
-			{ID: "battery", Quantity: 5},
-			{ID: "heater_plate", Quantity: 5},
-			{ID: "iron_liquid", Quantity: 5},
+			{ID: ItemBattery, Quantity: 5},
+			{ID: ItemHeaterPlate, Quantity: 5},
+			{ID: ItemIronLiquid, Quantity: 5},
 		},
 	}
-	r["computer"] = Item{
-		ID:        "computer",
+	r[ItemComputer] = Item{
+		ID:        ItemComputer,
 		Name:      "Computer",
 		Machine:   CrafterMK2,
 		SellPrice: 41_310,
 		Recipe: []Ingredient{
-			{ID: "fan", Quantity: 1},
-			{ID: "power_supply", Quantity: 1},
-			{ID: "processor", Quantity: 1},
+			{ID: ItemFan, Quantity: 1},
+			{ID: ItemPowerSupply, Quantity: 1},
+			{ID: ItemProcessor, Quantity: 1},
 		},
 	}
 
-	r["super_computer"] = Item{
-		ID:        "super_computer",
+	r[ItemSuperComputer] = Item{
+		ID:        ItemSuperComputer,
 		Name:      "Super Computer",
 		Machine:   CrafterMK3,
 		SellPrice: 344_480,
 		Recipe: []Ingredient{
-			{ID: "computer", Quantity: 2},
-			{ID: "server_rack", Quantity: 1},
-			{ID: "circuit", Quantity: 3},
-			{ID: "gold_cable", Quantity: 3},
+			{ID: ItemComputer, Quantity: 2},
+			{ID: ItemServerRack, Quantity: 1},
+			{ID: ItemCircuit, Quantity: 3},
+			{ID: ItemGoldCable, Quantity: 3},
 		},
 	}
-	r["electric_engine"] = Item{
-		ID:        "electric_engine",
+	r[ItemElectricEngine] = Item{
+		ID:        ItemElectricEngine,
 		Name:      "Electric Engine",
 		Machine:   CrafterMK3,
 		SellPrice: 156_760,
 		Recipe: []Ingredient{
-			{ID: "battery", Quantity: 2},
-			{ID: "advanced_engine", Quantity: 2},
-			{ID: "electric_board", Quantity: 2},
-			{ID: "iron_plate", Quantity: 5},
+			{ID: ItemBattery, Quantity: 2},
+			{ID: ItemAdvancedEngine, Quantity: 2},
+			{ID: ItemElectricBoard, Quantity: 2},
+			{ID: ItemIronPlate, Quantity: 5},
 		},
 	}
 
-	r["ai_robot_arms"] = Item{
-		ID:        "ai_robot_arms",
+	r[ItemAIRobotArms] = Item{
+		ID:        ItemAIRobotArms,
 		Name:      "AI Robot Arms",
 		Machine:   CrafterMK3,
 		SellPrice: 158_960,
 		Recipe: []Ingredient{
-			{ID: "laser", Quantity: 2},
-			{ID: "aluminium_plate", Quantity: 2},
-			{ID: "aluminium_cable", Quantity: 3},
-			{ID: "iron", Quantity: 8},
+			{ID: ItemLaser, Quantity: 2},
+			{ID: ItemAluminiumPlate, Quantity: 2},
+			{ID: ItemAluminiumCable, Quantity: 3},
+			{ID: ItemIron, Quantity: 8},
 		},
 	}
-	r["ai_processor"] = Item{
-		ID:        "ai_processor",
+	r[ItemAIProcessor] = Item{
+		ID:        ItemAIProcessor,
 		Name:      "AI Processor",
 		Machine:   CrafterMK3,
 		SellPrice: 1_410_000,
 		Recipe: []Ingredient{
-			{ID: "circuit", Quantity: 10},
-			{ID: "super_computer", Quantity: 1},
-			{ID: "copper_plate", Quantity: 6},
-			{ID: "copper_cable", Quantity: 4},
+			{ID: ItemCircuit, Quantity: 10},
+			{ID: ItemSuperComputer, Quantity: 1},
+			{ID: ItemCopperPlate, Quantity: 6},
+			{ID: ItemCopperCable, Quantity: 4},
 		},
 	}
 
-	r["ai_robot_head"] = Item{
-		ID:        "ai_robot_head",
+	r[ItemAIRobotHead] = Item{
+		ID:        ItemAIRobotHead,
 		Name:      "AI Robot Head",
 		Machine:   CrafterMK3,
 		SellPrice: 5_700_000,
 		Recipe: []Ingredient{
-			{ID: "ai_processor", Quantity: 1},
-			{ID: "gold_plate", Quantity: 5},
-			{ID: "diamond_cable", Quantity: 10},
-			{ID: "circuit", Quantity: 10},
+			{ID: ItemAIProcessor, Quantity: 1},
+			{ID: ItemGoldPlate, Quantity: 5},
+			{ID: ItemDiamondCable, Quantity: 10},
+			{ID: ItemCircuit, Quantity: 10},
 		},
 	}
-	r["ai_robot_body"] = Item{
-		ID:        "ai_robot_body",
+	r[ItemAIRobotBody] = Item{
+		ID:        ItemAIRobotBody,
 		Name:      "AI Robot Body",
 		Machine:   CrafterMK3,
 		SellPrice: 1_330_000,
 		Recipe: []Ingredient{
-			{ID: "electric_engine", Quantity: 1},
-			{ID: "solar_panel", Quantity: 2},
-			{ID: "ai_robot_arms", Quantity: 1},
-			{ID: "electric_board", Quantity: 5},
+			{ID: ItemElectricEngine, Quantity: 1},
+			{ID: ItemSolarPanel, Quantity: 2},
+			{ID: ItemAIRobotArms, Quantity: 1},
+			{ID: ItemElectricBoard, Quantity: 5},
 		},
 	}
-	r["ai_robot"] = Item{
-		ID:        "ai_robot",
+	r[ItemAIRobot] = Item{
+		ID:        ItemAIRobot,
 		Name:      "AI Robot",
 		Machine:   CrafterMK3,
 		SellPrice: 28_180_000,
 		Recipe: []Ingredient{
-			{ID: "ai_robot_body", Quantity: 1},
-			{ID: "ai_robot_head", Quantity: 1},
-			{ID: "iron_plate", Quantity: 10},
-			{ID: "diamond_plate", Quantity: 5},
+			{ID: ItemAIRobotBody, Quantity: 1},
+			{ID: ItemAIRobotHead, Quantity: 1},
+			{ID: ItemIronPlate, Quantity: 10},
+			{ID: ItemDiamondPlate, Quantity: 5},
 		},
 	}
 
-	r["plutonium_cell"] = Item{
-		ID:        "plutonium_cell",
+	r[ItemPlutoniumCell] = Item{
+		ID:        ItemPlutoniumCell,
 		Name:      "Plutonium Cell",
 		Machine:   RadioactiveCrafterMK1,
-		SellPrice: 2,
+		SellPrice: 83_440,
 		Recipe: []Ingredient{
-			{ID: "plutonium", Quantity: 2},
-			{ID: "solar_cell", Quantity: 2},
-			{ID: "diamond_liquid", Quantity: 2},
-			{ID: "gold_cable", Quantity: 2},
-			{ID: "copper_cable", Quantity: 2},
+			{ID: ItemPlutonium, Quantity: 2},
+			{ID: ItemSolarCell, Quantity: 2},
+			{ID: ItemDiamondLiquid, Quantity: 2},
+			{ID: ItemGoldCable, Quantity: 2},
+			{ID: ItemCopperCable, Quantity: 2},
 		},
 	}
-	r["uranium_cell"] = Item{
-		ID:        "uranium_cell",
+	r[ItemUraniumCell] = Item{
+		ID:        ItemUraniumCell,
 		Name:      "Uranium Cell",
 		Machine:   RadioactiveCrafterMK1,
-		SellPrice: 2,
+		SellPrice: 83_440,
 		Recipe: []Ingredient{
-			{ID: "uranium", Quantity: 2},
-			{ID: "solar_cell", Quantity: 2},
-			{ID: "diamond_liquid", Quantity: 2},
-			{ID: "gold_cable", Quantity: 2},
-			{ID: "copper_cable", Quantity: 2},
+			{ID: ItemUranium, Quantity: 2},
+			{ID: ItemSolarCell, Quantity: 2},
+			{ID: ItemDiamondLiquid, Quantity: 2},
+			{ID: ItemGoldCable, Quantity: 2},
+			{ID: ItemCopperCable, Quantity: 2},
 		},
 	}
-	r["plutonium_circuit"] = Item{
-		ID:        "plutonium_circuit",
+	r[ItemPlutoniumCircuit] = Item{
+		ID:        ItemPlutoniumCircuit,
 		Name:      "Plutonium Circuit",
 		Machine:   RadioactiveCrafterMK1,
-		SellPrice: 2,
+		SellPrice: 137_200,
 		Recipe: []Ingredient{
-			{ID: "plutonium", Quantity: 4},
-			{ID: "circuit", Quantity: 5},
-			{ID: "copper", Quantity: 5},
-			{ID: "gold_cable", Quantity: 1},
-			{ID: "diamond_wire", Quantity: 2},
+			{ID: ItemPlutonium, Quantity: 4},
+			{ID: ItemCircuit, Quantity: 5},
+			{ID: ItemCopper, Quantity: 5},
+			{ID: ItemGoldCable, Quantity: 1},
+			{ID: ItemDiamondWire, Quantity: 2},
 		},
 	}
-	r["uranium_circuit"] = Item{
-		ID:        "uranium_circuit",
+	r[ItemUraniumCircuit] = Item{
+		ID:        ItemUraniumCircuit,
 		Name:      "Uranium Circuit",
 		Machine:   RadioactiveCrafterMK1,
-		SellPrice: 2,
+		SellPrice: 137_200,
 		Recipe: []Ingredient{
-			{ID: "uranium", Quantity: 4},
-			{ID: "circuit", Quantity: 5},
-			{ID: "copper", Quantity: 5},
-			{ID: "gold_cable", Quantity: 1},
-			{ID: "diamond_wire", Quantity: 2},
+			{ID: ItemUranium, Quantity: 4},
+			{ID: ItemCircuit, Quantity: 5},
+			{ID: ItemCopper, Quantity: 5},
+			{ID: ItemGoldCable, Quantity: 1},
+			{ID: ItemDiamondWire, Quantity: 2},
 		},
 	}
-	r["explosive"] = Item{
-		ID:        "explosive",
+	r[ItemExplosive] = Item{
+		ID:        ItemExplosive,
 		Name:      "Explosive",
 		Machine:   CrafterMK3,
-		SellPrice: 2,
+		SellPrice: 66_800,
 		Recipe: []Ingredient{
-			{ID: "circuit", Quantity: 5},
-			{ID: "diamond_wire", Quantity: 10},
-			{ID: "copper_cable", Quantity: 10},
-			{ID: "heater_plate", Quantity: 10},
+			{ID: ItemCircuit, Quantity: 5},
+			{ID: ItemDiamondWire, Quantity: 10},
+			{ID: ItemCopperCable, Quantity: 10},
+			{ID: ItemHeaterPlate, Quantity: 10},
 		},
 	}
-	r["trigger"] = Item{
-		ID:        "trigger",
+	r[ItemTrigger] = Item{
+		ID:        ItemTrigger,
 		Name:      "Trigger",
 		Machine:   CrafterMK3,
-		SellPrice: 2,
+		SellPrice: 55_600,
 		Recipe: []Ingredient{
-			{ID: "iron", Quantity: 40},
-			{ID: "diamond_wire", Quantity: 10},
-			{ID: "circuit", Quantity: 5},
-			{ID: "electric_board", Quantity: 5},
+			{ID: ItemIron, Quantity: 40},
+			{ID: ItemDiamondWire, Quantity: 10},
+			{ID: ItemCircuit, Quantity: 5},
+			{ID: ItemElectricBoard, Quantity: 5},
 		},
 	}
 
-	r["nuclear_cell"] = Item{
-		ID:        "nuclear_cell",
+	r[ItemNuclearCell] = Item{
+		ID:        ItemNuclearCell,
 		Name:      "Nuclear Cell",
 		Machine:   RadioactiveCrafterMK1,
-		SellPrice: 2,
+		SellPrice: 1_190_000,
 		Recipe: []Ingredient{
-			{ID: "plutonium_cell", Quantity: 1},
-			{ID: "uranium_cell", Quantity: 1},
-			{ID: "solar_cell", Quantity: 3},
-			{ID: "electric_board", Quantity: 3},
-			{ID: "heater_plate", Quantity: 3},
+			{ID: ItemPlutoniumCell, Quantity: 1},
+			{ID: ItemUraniumCell, Quantity: 1},
+			{ID: ItemSolarCell, Quantity: 3},
+			{ID: ItemElectricBoard, Quantity: 3},
+			{ID: ItemHeaterPlate, Quantity: 3},
 		},
 	}
-	r["nuclear_circuit"] = Item{
-		ID:        "nuclear_circuit",
+	r[ItemNuclearCircuit] = Item{
+		ID:        ItemNuclearCircuit,
 		Name:      "Nuclear Circuit",
 		Machine:   RadioactiveCrafterMK1,
-		SellPrice: 2,
+		SellPrice: 2_030_000,
 		Recipe: []Ingredient{
-			{ID: "", Quantity: 1},
-			{ID: "", Quantity: 1},
-			{ID: "", Quantity: 1},
-			{ID: "", Quantity: 1},
+			{ID: ItemUraniumCircuit, Quantity: 1},
+			{ID: ItemPlutoniumCircuit, Quantity: 1},
+			{ID: ItemCircuit, Quantity: 3},
+			{ID: ItemGoldCable, Quantity: 3},
+			{ID: ItemProcessor, Quantity: 3},
 		},
 	}
-	r[""] = Item{
-		ID:        "",
-		Name:      "",
+	r[ItemIgnitionSystem] = Item{
+		ID:        ItemIgnitionSystem,
+		Name:      "Ignition System",
 		Machine:   CrafterMK3,
-		SellPrice: 2,
+		SellPrice: 13_100_000,
 		Recipe: []Ingredient{
-			{ID: "", Quantity: 1},
-			{ID: "", Quantity: 1},
-			{ID: "", Quantity: 1},
-			{ID: "", Quantity: 1},
+			{ID: ItemTrigger, Quantity: 2},
+			{ID: ItemExplosive, Quantity: 5},
+			{ID: ItemAIProcessor, Quantity: 2},
+			{ID: ItemBattery, Quantity: 5},
 		},
 	}
 
-	r[""] = Item{
-		ID:        "",
-		Name:      "",
-		Machine:   CrafterMK3,
-		SellPrice: 2,
+	r[ItemNuclearCore] = Item{
+		ID:        ItemNuclearCore,
+		Name:      "Nuclear Core",
+		Machine:   RadioactiveCrafterMK2,
+		SellPrice: 12_740_000,
 		Recipe: []Ingredient{
-			{ID: "", Quantity: 1},
-			{ID: "", Quantity: 1},
-			{ID: "", Quantity: 1},
-			{ID: "", Quantity: 1},
+			{ID: ItemNuclearCell, Quantity: 1},
+			{ID: ItemUraniumCell, Quantity: 1},
+			{ID: ItemPlutoniumCell, Quantity: 1},
+			{ID: ItemProcessor, Quantity: 10},
+			{ID: ItemDiamondCable, Quantity: 4},
+			{ID: ItemGoldCable, Quantity: 4},
 		},
 	}
-	r[""] = Item{
-		ID:        "",
-		Name:      "",
-		Machine:   CrafterMK3,
-		SellPrice: 2,
+	r[ItemNuclearProcessor] = Item{
+		ID:        ItemNuclearProcessor,
+		Name:      "Nuclear Processor",
+		Machine:   RadioactiveCrafterMK2,
+		SellPrice: 33_770_000,
 		Recipe: []Ingredient{
-			{ID: "", Quantity: 1},
-			{ID: "", Quantity: 1},
-			{ID: "", Quantity: 1},
-			{ID: "", Quantity: 1},
+			{ID: ItemNuclearCircuit, Quantity: 1},
+			{ID: ItemUraniumCircuit, Quantity: 1},
+			{ID: ItemPlutoniumCircuit, Quantity: 1},
+			{ID: ItemAIProcessor, Quantity: 1},
+			{ID: ItemProcessor, Quantity: 5},
+			{ID: ItemDiamondPlate, Quantity: 10},
 		},
 	}
 
-	r[""] = Item{
-		ID:        "",
-		Name:      "",
-		Machine:   CrafterMK3,
-		SellPrice: 2,
-		Recipe: []Ingredient{
-			{ID: "", Quantity: 1},
-			{ID: "", Quantity: 1},
-			{ID: "", Quantity: 1},
-			{ID: "", Quantity: 1},
-		},
-	}
-	r[""] = Item{
-		ID:        "",
-		Name:      "",
-		Machine:   CrafterMK3,
-		SellPrice: 2,
-		Recipe: []Ingredient{
-			{ID: "", Quantity: 1},
-			{ID: "", Quantity: 1},
-			{ID: "", Quantity: 1},
-			{ID: "", Quantity: 1},
-		},
-	}
+	/*
+		r[ItemAtomicBomb] = Item{
+			ID:        ItemAtomicBomb,
+			Name:      "Atomic Bomb",
+			Machine:   RadioactiveCrafterMK2,
+			SellPrice: 548_540_000,
+			Recipe: []Ingredient{
+				{ID: "", Quantity: 1},
+				{ID: "", Quantity: 1},
+				{ID: "", Quantity: 1},
+				{ID: "", Quantity: 1},
+			},
+		}
+		r[ItemAIRobotBomber] = Item{
+			ID:        ItemAIRobotBomber,
+			Name:      "AI Robot Bomber",
+			Machine:   RadioactiveCrafterMK2,
+			SellPrice: 5_600_000_000,
+			Recipe: []Ingredient{
+				{ID: "", Quantity: 1},
+				{ID: "", Quantity: 1},
+				{ID: "", Quantity: 1},
+				{ID: "", Quantity: 1},
+			},
+		}
+	*/
 
 	for id, item := range r {
 		item.Tier = computeTier(id, r)
@@ -710,7 +805,7 @@ func initItems() map[string]Item {
 	return r
 }
 
-func computeTier(id string, r map[string]Item) int {
+func computeTier(id ItemID, r map[ItemID]Item) int {
 	item, ok := r[id]
 	if !ok || len(item.Recipe) == 0 {
 		return 0
