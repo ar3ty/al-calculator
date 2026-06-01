@@ -1,21 +1,21 @@
 package main
 
-type MachineType int
+type MachineType string
 
 const (
-	Starter MachineType = iota
-	WireMaker
-	Cutter
-	HydraulicPress
-	Furnace
-	CableMaker
-	Refinery
-	CrafterMK1
-	CrafterMK2
-	CrafterMK3
-	RadioactiveStarter
-	RadioactiveCrafterMK1
-	RadioactiveCrafterMK2
+	Starter               MachineType = "starter"
+	WireMaker             MachineType = "wiremaker"
+	Cutter                MachineType = "cutter"
+	HydraulicPress        MachineType = "hydraulic_press"
+	Furnace               MachineType = "furnace"
+	CableMaker            MachineType = "cable_maker"
+	Refinery              MachineType = "refinery"
+	CrafterMK1            MachineType = "crafter_mk1"
+	CrafterMK2            MachineType = "crafter_mk2"
+	CrafterMK3            MachineType = "crafter_mk3"
+	RadioactiveStarter    MachineType = "radioactive_starter"
+	RadioactiveCrafterMK1 MachineType = "radioactive_crafter_mk1"
+	RadioactiveCrafterMK2 MachineType = "radioactive_starter_mk2"
 )
 
 type Item struct {

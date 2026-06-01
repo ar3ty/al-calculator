@@ -7,12 +7,13 @@ import (
 )
 
 type GraphNode struct {
-	ID       ItemID
-	Name     string
-	Machine  MachineType
-	Quantity int
-	X        int
-	Y        float64
+	ID        ItemID
+	Name      string
+	Machine   MachineType
+	Quantity  int
+	SellPrice int
+	X         int
+	Y         float64
 }
 
 type GraphEdge struct {
@@ -73,7 +74,9 @@ func (a *App) Calculate(id ItemID, qty int) (CalculationResult, error) {
 
 	m := map[int]map[ItemID]int{}
 	g := &Graph{}
-	a.buildGraph(id, qty, -1, map[int]int{}, m, g)
+
+	a.buildGraph(id, qty, -1, m, g)
+	layoutGraph(0, 0, g)
 
 	return CalculationResult{
 		Item:   Ingredient{ID: id, Quantity: qty},
@@ -94,7 +97,6 @@ func (a *App) buildGraph(
 	id ItemID,
 	qty int,
 	parentIdx int,
-	counters map[int]int,
 	m map[int]map[ItemID]int,
 	g *Graph,
 ) {
@@ -104,16 +106,14 @@ func (a *App) buildGraph(
 	}
 
 	idx := len(g.Nodes)
-	y := counters[item.Tier]
-	counters[item.Tier]++
 
 	g.Nodes = append(g.Nodes, GraphNode{
-		ID:       item.ID,
-		Name:     item.Name,
-		Machine:  item.Machine,
-		Quantity: qty,
-		X:        item.Tier,
-		Y:        y,
+		ID:        item.ID,
+		Name:      item.Name,
+		Machine:   item.Machine,
+		Quantity:  qty,
+		SellPrice: item.SellPrice,
+		X:         item.Tier,
 	})
 
 	if parentIdx >= 0 {
@@ -129,6 +129,48 @@ func (a *App) buildGraph(
 			m[ing_item.Tier] = map[ItemID]int{}
 		}
 		m[ing_item.Tier][ing.ID] += qty * ing.Quantity
-		a.buildGraph(ing.ID, ing.Quantity*qty, idx, counters, m, g)
+		a.buildGraph(ing.ID, ing.Quantity*qty, idx, m, g)
 	}
+}
+
+func getChildren(nodeIdx int, g *Graph) []int {
+	children := []int{}
+	for _, edge := range g.Edges {
+		if edge.To == nodeIdx {
+			children = append(children, edge.From)
+		}
+	}
+	return children
+}
+
+func countLeaves(nodeIdx int, g *Graph) int {
+	children := getChildren(nodeIdx, g)
+	if len(children) == 0 {
+		return 1
+	}
+	total := 0
+	for _, childIdx := range children {
+		total += countLeaves(childIdx, g)
+	}
+	return total
+}
+
+func layoutGraph(nodeIdx int, offset float64, g *Graph) {
+	children := getChildren(nodeIdx, g)
+
+	if len(children) == 0 {
+		g.Nodes[nodeIdx].Y = offset
+		return
+	}
+
+	current := offset
+	for _, childIdx := range children {
+		leaves := float64(countLeaves(childIdx, g))
+		layoutGraph(childIdx, current, g)
+		current += leaves
+	}
+
+	first := g.Nodes[children[0]].Y
+	last := g.Nodes[children[len(children)-1]].Y
+	g.Nodes[nodeIdx].Y = (first + last) / 2
 }

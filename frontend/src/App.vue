@@ -8,6 +8,7 @@ const selectedItem = ref<string>('')
 const qty = ref<number>(1)
 const result = ref<main.CalculationResult | null>(null)
 const search = ref<string>('')
+const hoveredNode = ref<number | null>(null)
 
 const filteredItems = computed(() => 
   items.value.filter(i => i.Name.toLowerCase().includes(search.value.toLowerCase()))
@@ -23,11 +24,12 @@ async function calculate() {
 }
 
 
-const NODE_WIDTH = 160
+const NODE_WIDTH = 100
 const NODE_HEIGHT = 50
-const COL_WIDTH = 220
+const COL_WIDTH = 150
 const ROW_HEIGHT = 80
-const CURVE_OFFSET = 60
+const CURVE_OFFSET = 5
+const HOVER_EXTRA = 50
 
 function nodeX(node: any) {
   return node.X * COL_WIDTH
@@ -37,18 +39,26 @@ function nodeY(node: any) {
   return node.Y * ROW_HEIGHT
 }
 
-function edgeStart(node: any) {
-  return { x: nodeX(node) + NODE_WIDTH, y: nodeY(node) + NODE_HEIGHT/2 }
-}
-
-function edgeEnd(node: any) {
-  return { x: nodeX(node), y: nodeY(node) + NODE_HEIGHT/2}
-}
-
 function edgePath(from: any, to: any) {
-  const s = edgeStart(from)
-  const e = edgeEnd(to)
-  return `M ${s.x} ${s.y} C ${s.x + CURVE_OFFSET} ${s.y}, ${e.x - CURVE_OFFSET} ${e.y}, ${e.x} ${e.y}`
+  const sx = nodeX(from) + NODE_WIDTH
+  const sy = nodeY(from) + NODE_HEIGHT / 2
+  const ex = nodeX(to)
+  const ey = nodeY(to) + NODE_HEIGHT / 2
+  const bendX = ex - (COL_WIDTH - NODE_WIDTH) / 2
+
+  if (Math.abs(sy - ey) < 1) {
+    return `M ${sx} ${sy} L ${ex} ${ey}`
+  }
+
+  const dir = ey > sy ? 1 : -1
+  const r = CURVE_OFFSET
+
+  return `M ${sx} ${sy}
+          L ${bendX - r} ${sy} 
+          Q ${bendX} ${sy} ${bendX} ${sy + dir * r}
+          L ${bendX} ${ey - dir * r}
+          Q ${bendX} ${ey} ${bendX + r} ${ey}
+          L ${ex} ${ey}`
 }
 
 const svgWidth = computed(() => {
@@ -105,30 +115,29 @@ const svgHeight = computed(() => {
             result.Graph?.Nodes[edge.From],
             result.Graph?.Nodes[edge.To]
           )"
-          fill="none"
-          stroke="#2a3040"
-          stroke-width="2"
+          style="fill: none; stroke: var(--border); stroke-width: 2"
         />
 
         <g
-          v-for="node in result.Graph?.Nodes"
+          v-for="(node, i) in result.Graph?.Nodes"
           :key="node.ID + node.X + node.Y"
           :transform="`translate(${nodeX(node)}, ${nodeY(node)})`"
+          @mouseenter="hoveredNode = i"
+          @mouseleave="hoveredNode = null"
         >
           <rect
-            :width="NODE_WIDTH"
-            :height="NODE_HEIGHT"
-            fill="#141820"
-            stroke="#2a3040"
+            :width="hoveredNode === i ? NODE_WIDTH + 20 : NODE_WIDTH"
+            :height="hoveredNode === i ? NODE_HEIGHT + HOVER_EXTRA : NODE_HEIGHT"
+            :x="hoveredNode === i ? -10 : 0"
+            :y="hoveredNode === i ? -HOVER_EXTRA / 2 : 0"
+            style="fill: var(--bg-surface); stroke: var(--border)"
             rx="4"
           />
           <text
             :x="NODE_WIDTH / 2"
             :y="NODE_HEIGHT / 2 - 6"
             text-anchor="middle"
-            fill="#c8d0dc"
-            font-size="12"
-            font-family="Courier New"
+            style="fill: var(--text-secondary)"
           >
             {{ node.Name }}
           </text>
@@ -136,11 +145,25 @@ const svgHeight = computed(() => {
             :x="NODE_WIDTH / 2"
             :y="NODE_HEIGHT / 2 + 10"
             text-anchor="middle"
-            fill="#7ec86b"
-            font-size="11"
-            font-family="Courier New"
+            style="fill: var(--accent-green)"
           >
             × {{ node.Quantity }}
+          </text>
+          <text v-show="hoveredNode == i"
+            :x="NODE_WIDTH / 2" 
+            :y="NODE_HEIGHT / 2 + 24"
+            style="fill: var(--accent-blue)"
+            text-anchor="middle" 
+          >
+            {{ node.Machine }}
+          </text>
+          <text v-show="hoveredNode == i"
+            :x="NODE_WIDTH / 2" 
+            :y="NODE_HEIGHT / 2 + 38"
+            style="fill: var(--accent-yellow)"
+            text-anchor="middle"
+          >
+            {{ node.SellPrice.toLocaleString() }}
           </text>
         </g>
       </svg>
@@ -351,5 +374,22 @@ input[type="number"] {
   color: var(--accent-green);
   font-size: 14px;
   font-weight: bold;
+}
+
+.graph-container text {
+  font-family: var(--font);
+  font-size: 12px;
+}
+
+.graph-container g {
+  transition: transform 0.4s ease;
+}
+
+.graph-container rect {
+  transition: x 0.15s ease, y 0.15s ease, width 0.15s ease, height 0.15s ease;
+}
+
+.graph-container text {
+  transition: opacity 0.4s ease;
 }
 </style>
