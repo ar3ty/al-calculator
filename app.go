@@ -6,6 +6,25 @@ import (
 	"fmt"
 )
 
+type GraphNode struct {
+	ID       ItemID
+	Name     string
+	Machine  MachineType
+	Quantity int
+	X        int
+	Y        int
+}
+
+type GraphEdge struct {
+	From int
+	To   int
+}
+
+type Graph struct {
+	Nodes []GraphNode
+	Edges []GraphEdge
+}
+
 // App struct
 type App struct {
 	ctx   context.Context
@@ -30,6 +49,7 @@ func (a *App) Greet(name string) string {
 
 type CalculationResult struct {
 	Item   Ingredient
+	Graph  *Graph
 	ByTier map[int][]Ingredient
 }
 
@@ -45,20 +65,25 @@ func toEntries(m map[int]map[ItemID]int) map[int][]Ingredient {
 	return r
 }
 
-func (a *App) expand(id ItemID, qty int, m map[int]map[ItemID]int) {
+func (a *App) buildTree(id ItemID, qty int, m map[int]map[ItemID]int) *TreeNode {
 	item, ok := a.items[id]
 	if !ok {
-		return
+		return nil
 	}
 
-	for _, i := range item.Recipe {
-		ing := a.items[i.ID]
-		if m[ing.Tier] == nil {
-			m[ing.Tier] = map[ItemID]int{}
+	node := &TreeNode{Item: item, Quantity: qty}
+	for _, ing := range item.Recipe {
+		ing_item := a.items[ing.ID]
+		if m[ing_item.Tier] == nil {
+			m[ing_item.Tier] = map[ItemID]int{}
 		}
-		m[ing.Tier][i.ID] += qty
-		a.expand(i.ID, i.Quantity*qty, m)
+		m[ing_item.Tier][ing.ID] += qty * ing.Quantity
+		child := a.buildTree(ing.ID, ing.Quantity*qty, m)
+		if child != nil {
+			node.Children = append(node.Children, child)
+		}
 	}
+	return node
 }
 
 func (a *App) Calculate(id ItemID, qty int) (CalculationResult, error) {
@@ -68,11 +93,14 @@ func (a *App) Calculate(id ItemID, qty int) (CalculationResult, error) {
 	}
 
 	m := map[int]map[ItemID]int{}
+	tree := a.buildTree(id, qty, m)
 
-	a.expand(id, qty, m)
+	g := &Graph{}
+	buildGraph(tree, -1, map[int]int{}, g)
 
 	return CalculationResult{
 		Item:   Ingredient{ID: id, Quantity: qty},
+		Graph:  g,
 		ByTier: toEntries(m),
 	}, nil
 }
@@ -83,4 +111,31 @@ func (a *App) GetItems() []Item {
 		items = append(items, entry)
 	}
 	return items
+}
+
+func buildGraph(node *TreeNode, parentIdx int, counters map[int]int, g *Graph) {
+	idx := len(g.Nodes)
+
+	y := counters[node.Tier]
+	counters[node.Tier]++
+
+	g.Nodes = append(g.Nodes, GraphNode{
+		ID:       node.ID,
+		Name:     node.Name,
+		Machine:  node.Machine,
+		Quantity: node.Quantity,
+		X:        node.Tier,
+		Y:        y,
+	})
+
+	if parentIdx >= 0 {
+		g.Edges = append(g.Edges, GraphEdge{
+			From: idx,
+			To:   parentIdx,
+		})
+	}
+
+	for _, child := range node.Children {
+		buildGraph(child, idx, counters, g)
+	}
 }

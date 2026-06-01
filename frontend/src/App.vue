@@ -1,21 +1,261 @@
 <script lang="ts" setup>
-import HelloWorld from './components/HelloWorld.vue'</script>
+import { ref, onMounted, computed } from 'vue'
+import { GetItems, Calculate } from '../wailsjs/go/main/App';
+import { main } from '../wailsjs/go/models';
+
+const items = ref<main.Item[]>([])
+const selectedItem = ref<string>('')
+const qty = ref<number>(1)
+const result = ref<main.CalculationResult | null>(null)
+const search = ref<string>('')
+
+const filteredItems = computed(() => 
+  items.value.filter(i => i.Name.toLowerCase().includes(search.value.toLowerCase()))
+)
+
+onMounted(async () => {
+  items.value = await GetItems()
+})
+
+async function calculate() {
+  if (!selectedItem.value) return
+  result.value = await Calculate(selectedItem.value, qty.value)
+}
+</script>
 
 <template>
-  <img id="logo" alt="Wails logo" src="./assets/images/logo-universal.png"/>
-  <HelloWorld/>
+  <div class="app">
+    <div class="controls">
+      <div class="selector">
+        <label>SEARCH PRODUCT</label>
+        <input v-model="search" placeholder="filter items..."/>
+        <div class="item-buttons">
+          <button
+            v-for="item in filteredItems"
+            :key="item.ID"
+            :class="{ active: selectedItem === item.ID }"
+            @click="selectedItem = item.ID; calculate()"
+          >
+            {{ item.Name }}
+          </button>
+        </div>
+      </div>
+
+      <div class="quantity">
+        <label>QUANTITY</label>
+        <input v-model.number="qty" type="number" min="1" max="10000">
+        <div class="qty-presets">
+          <button v-for="n in [1, 10, 50, 100]" :key="n" @click="qty = n; calculate()">
+            x{{ n }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="result" class="result">
+      <div class="result-header">
+        <span class="result-title">{{ result.Item.ID }}</span>
+        <span class="result-qty">x {{ result.Item.Quantity }}</span>
+      </div>
+      <div
+        v-for="(entries, tier) in result.ByTier"
+        :key="tier"
+        class="tier-group"
+      >
+        <div class="tier-label">TIER {{ tier }}</div>
+        <div class="tier-entries">
+          <div
+            v-for="entry in entries"
+            :key="entry.ID"
+            class="entry"
+          >
+            <span class="entry-name">{{ entry.ID }}</span>
+            <span class="entry-qty">{{ entry.Quantity }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
 
 <style>
-#logo {
+:root {
+  --bg-base: #0d0f14;
+  --bg-surface: #141820;
+  --bg-elevated: #1a1f2e;
+  --bg-active: #1e3a5f;
+
+  --border: #2a3040;
+  --border-active: #5b8dd9;
+
+  --text-primary: #e8edf5;
+  --text-secondary: #c8d0dc;
+  --text-muted: #7a8599;
+  --text-dim: #4a5568;
+
+  --accent-blue: #5b8dd9;
+  --accent-green: #7ec86b;
+  --accent-yellow: #f5c842;
+  --accent-orange: #e09d3d;
+  --accent-purple: #b45dff;
+
+  --font: 'Courier New', monospace;
+}
+
+body {
+  background: var(--bg-base);
+  color: var(--text-secondary);
+  font-family: var(--font);
+  min-height: 100vh;
+}
+
+.app {
+  padding: 24px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 200px;
+  gap: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--accent-blue);
   display: block;
-  width: 50%;
-  height: 50%;
-  margin: auto;
-  padding: 10% 0 0;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  background-origin: content-box;
+  margin-bottom: 8px;
+}
+
+input {
+  width: 100%;
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 8px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  margin-bottom: 10px;
+}
+
+.item-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.item-buttons button {
+  padding: 5px 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 12px;
+  font-family: inherit;
+  transition: all 0.1s;
+}
+
+.item-buttons button.active {
+  background: var(--bg-active);
+  border-color: var(--border-active);
+  color: var(--text-primary);
+}
+
+.item-buttons button:hover {
+  border-color: var(--accent-blue);
+  color: var(--text-secondary);
+}
+
+.qty-presets {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.qty-presets button {
+  flex: 1;
+  padding: 5px 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 11px;
+  font-family: inherit;
+}
+
+.qty-presets button:hover {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+}
+
+input[type="number"] {
+  color: var(--accent-yellow);
+  font-size: 22px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.result {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  padding: 20px;
+}
+
+.result-header {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.result-qty {
+  color: var(--accent-yellow);
+  margin-left: 8px;
+}
+
+.tier-group {
+  margin-bottom: 16px;
+}
+
+.tier-label {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--accent-blue);
+  margin-bottom: 8px;
+}
+
+.tier-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.entry {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--bg-elevated);
+}
+
+.entry-name {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.entry-qty {
+  color: var(--accent-green);
+  font-size: 14px;
+  font-weight: bold;
 }
 </style>
