@@ -21,6 +21,47 @@ async function calculate() {
   if (!selectedItem.value) return
   result.value = await Calculate(selectedItem.value, qty.value)
 }
+
+
+const NODE_WIDTH = 160
+const NODE_HEIGHT = 50
+const COL_WIDTH = 220
+const ROW_HEIGHT = 80
+const CURVE_OFFSET = 60
+
+function nodeX(node: any) {
+  return node.X * COL_WIDTH
+}
+
+function nodeY(node: any) {
+  return node.Y * ROW_HEIGHT
+}
+
+function edgeStart(node: any) {
+  return { x: nodeX(node) + NODE_WIDTH, y: nodeY(node) + NODE_HEIGHT/2 }
+}
+
+function edgeEnd(node: any) {
+  return { x: nodeX(node), y: nodeY(node) + NODE_HEIGHT/2}
+}
+
+function edgePath(from: any, to: any) {
+  const s = edgeStart(from)
+  const e = edgeEnd(to)
+  return `M ${s.x} ${s.y} C ${s.x + CURVE_OFFSET} ${s.y}, ${e.x - CURVE_OFFSET} ${e.y}, ${e.x} ${e.y}`
+}
+
+const svgWidth = computed(() => {
+  if (!result.value?.Graph) return 0
+  const maxX = Math.max(...result.value.Graph.Nodes.map((n: any) => n.X))
+  return (maxX + 1) * COL_WIDTH + NODE_WIDTH
+})
+
+const svgHeight = computed(() => {
+  if (!result.value?.Graph) return 0
+  const maxY = Math.max(...result.value.Graph.Nodes.map((n: any) => n.Y))
+  return (maxY + 1) * ROW_HEIGHT + NODE_HEIGHT
+})
 </script>
 
 <template>
@@ -50,6 +91,59 @@ async function calculate() {
           </button>
         </div>
       </div>
+    </div>
+
+    <div v-if="result" class="graph-container">
+      <svg
+        :width="svgWidth"
+        :height="svgHeight"
+      >
+        <path
+          v-for="(edge, i) in result.Graph?.Edges"
+          :key="i"
+          :d="edgePath(
+            result.Graph?.Nodes[edge.From],
+            result.Graph?.Nodes[edge.To]
+          )"
+          fill="none"
+          stroke="#2a3040"
+          stroke-width="2"
+        />
+
+        <g
+          v-for="node in result.Graph?.Nodes"
+          :key="node.ID + node.X + node.Y"
+          :transform="`translate(${nodeX(node)}, ${nodeY(node)})`"
+        >
+          <rect
+            :width="NODE_WIDTH"
+            :height="NODE_HEIGHT"
+            fill="#141820"
+            stroke="#2a3040"
+            rx="4"
+          />
+          <text
+            :x="NODE_WIDTH / 2"
+            :y="NODE_HEIGHT / 2 - 6"
+            text-anchor="middle"
+            fill="#c8d0dc"
+            font-size="12"
+            font-family="Courier New"
+          >
+            {{ node.Name }}
+          </text>
+          <text
+            :x="NODE_WIDTH / 2"
+            :y="NODE_HEIGHT / 2 + 10"
+            text-anchor="middle"
+            fill="#7ec86b"
+            font-size="11"
+            font-family="Courier New"
+          >
+            × {{ node.Quantity }}
+          </text>
+        </g>
+      </svg>
     </div>
 
     <div v-if="result" class="result">
