@@ -1,7 +1,8 @@
 <script lang="ts" setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, onUnmounted } from 'vue'
 import { GetItems, Calculate } from '../wailsjs/go/main/App';
 import { main } from '../wailsjs/go/models';
+import { react } from '@babel/types';
 
 const items = ref<main.Item[]>([])
 const selectedItem = ref<string>('')
@@ -16,6 +17,11 @@ const filteredItems = computed(() =>
 
 onMounted(async () => {
   items.value = await GetItems()
+  window.addEventListener('mouseup', onMouseUp)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('mouseup', onMouseUp)
 })
 
 async function calculate() {
@@ -61,17 +67,43 @@ function edgePath(from: any, to: any) {
           L ${ex} ${ey}`
 }
 
-const svgWidth = computed(() => {
-  if (!result.value?.Graph) return 0
-  const maxX = Math.max(...result.value.Graph.Nodes.map((n: any) => n.X))
-  return (maxX + 1) * COL_WIDTH + NODE_WIDTH
-})
+const zoom = ref(1)
+const panX = ref(0)
+const panY = ref(0)
 
-const svgHeight = computed(() => {
-  if (!result.value?.Graph) return 0
-  const maxY = Math.max(...result.value.Graph.Nodes.map((n: any) => n.Y))
-  return (maxY + 1) * ROW_HEIGHT + NODE_HEIGHT
-})
+function onWheel(e: WheelEvent) {
+  const delta = e.deltaY > 0 ? 0.9 : 1.1
+  const newZoom = Math.max(0.2, Math.min(3, zoom.value * delta))
+
+  const rect = (e.currentTarget as SVGElement).getBoundingClientRect()
+  const mouseX = e.clientX - rect.left
+  const mouseY = e.clientY - rect.top
+
+  panX.value = mouseX - (mouseX - panX.value) * (newZoom / zoom.value)
+  panY.value = mouseY - (mouseY - panY.value) * (newZoom / zoom.value)
+  
+  zoom.value = newZoom
+}
+
+const isDragging = ref(false)
+const dragStart = ref({ x: 0, y: 0 })
+
+function onMouseDown(e: MouseEvent) {
+  isDragging.value = true
+  dragStart.value = { x: e.clientX - panX.value, y: e.clientY - panY.value }
+}
+
+function onMouseMove(e: MouseEvent) {
+  if (!isDragging.value) return
+  const newPanY = e.clientY - dragStart.value.y
+  console.log('panY', panY.value, '→', newPanY, 'dragStart.y', dragStart.value.y)
+  panX.value = e.clientX - dragStart.value.x
+  panY.value = newPanY
+}
+
+function onMouseUp() {
+  isDragging.value = false
+}
 </script>
 
 <template>
@@ -105,68 +137,77 @@ const svgHeight = computed(() => {
 
     <div v-if="result" class="graph-container">
       <svg
-        :width="svgWidth"
-        :height="svgHeight"
+        width="100%"
+        height="600"
+        @wheel.prevent="onWheel"
+        @mousedown="onMouseDown"
+        @mousemove="onMouseMove"
       >
-        <path
-          v-for="(edge, i) in result.Graph?.Edges"
-          :key="i"
-          :d="edgePath(
-            result.Graph?.Nodes[edge.From],
-            result.Graph?.Nodes[edge.To]
-          )"
-          style="fill: none; stroke: var(--border); stroke-width: 2"
-        />
-
-        <g
-          v-for="(node, i) in result.Graph?.Nodes"
-          :key="node.ID + node.X + node.Y"
-          :transform="`translate(${nodeX(node)}, ${nodeY(node)})`"
-          @mouseenter="hoveredNode = i"
-          @mouseleave="hoveredNode = null"
-        >
-          <rect
-            :width="hoveredNode === i ? NODE_WIDTH + 20 : NODE_WIDTH"
-            :height="hoveredNode === i ? NODE_HEIGHT + HOVER_EXTRA : NODE_HEIGHT"
-            :x="hoveredNode === i ? -10 : 0"
-            :y="hoveredNode === i ? -HOVER_EXTRA / 2 : 0"
-            style="fill: var(--bg-surface); stroke: var(--border)"
-            rx="4"
+        <rect width="100%" height="100%" fill="transparent" />
+        <g :transform="`translate(${panX}, ${panY}) scale(${zoom})`">
+          <path
+            v-for="(edge, i) in result.Graph?.Edges"
+            :key="i"
+            :d="edgePath(
+              result.Graph?.Nodes[edge.From],
+              result.Graph?.Nodes[edge.To]
+            )"
+            style="fill: none; stroke: var(--border); stroke-width: 2"
           />
-          <text
-            :x="NODE_WIDTH / 2"
-            :y="NODE_HEIGHT / 2 - 6"
-            text-anchor="middle"
-            style="fill: var(--text-secondary)"
+
+          <g
+            v-for="(node, i) in result.Graph?.Nodes"
+            :key="node.ID + node.X + node.Y"
+            :transform="`translate(${nodeX(node)}, ${nodeY(node)})`"
+            @mouseenter="!isDragging && (hoveredNode = i)"
+            @mouseleave="!isDragging && (hoveredNode = null)"
           >
-            {{ node.Name }}
-          </text>
-          <text
-            :x="NODE_WIDTH / 2"
-            :y="NODE_HEIGHT / 2 + 10"
-            text-anchor="middle"
-            style="fill: var(--accent-green)"
-          >
-            × {{ node.Quantity }}
-          </text>
-          <text v-show="hoveredNode == i"
-            :x="NODE_WIDTH / 2" 
-            :y="NODE_HEIGHT / 2 + 24"
-            style="fill: var(--accent-blue)"
-            text-anchor="middle" 
-          >
-            {{ node.Machine }}
-          </text>
-          <text v-show="hoveredNode == i"
-            :x="NODE_WIDTH / 2" 
-            :y="NODE_HEIGHT / 2 + 38"
-            style="fill: var(--accent-yellow)"
-            text-anchor="middle"
-          >
-            {{ node.SellPrice.toLocaleString() }}
-          </text>
+            <rect
+              :width="hoveredNode === i ? NODE_WIDTH + 20 : NODE_WIDTH"
+              :height="hoveredNode === i ? NODE_HEIGHT + HOVER_EXTRA : NODE_HEIGHT"
+              :x="hoveredNode === i ? -10 : 0"
+              :y="hoveredNode === i ? -HOVER_EXTRA / 2 : 0"
+              style="fill: var(--bg-surface); stroke: var(--border)"
+              rx="4"
+            />
+            <text
+              :x="NODE_WIDTH / 2"
+              :y="NODE_HEIGHT / 2 - 6"
+              text-anchor="middle"
+              style="fill: var(--text-secondary)"
+            >
+              {{ node.Name }}
+            </text>
+            <text
+              :x="NODE_WIDTH / 2"
+              :y="NODE_HEIGHT / 2 + 10"
+              text-anchor="middle"
+              style="fill: var(--accent-green)"
+            >
+              × {{ node.Quantity }}
+            </text>
+            <text v-show="hoveredNode == i"
+              :x="NODE_WIDTH / 2" 
+              :y="NODE_HEIGHT / 2 + 24"
+              style="fill: var(--accent-blue)"
+              text-anchor="middle" 
+            >
+              {{ node.Machine }}
+            </text>
+            <text v-show="hoveredNode == i"
+              :x="NODE_WIDTH / 2" 
+              :y="NODE_HEIGHT / 2 + 38"
+              style="fill: var(--accent-yellow)"
+              text-anchor="middle"
+            >
+              {{ node.SellPrice.toLocaleString() }}
+            </text>
+          </g>
         </g>
       </svg>
+      <button @click="zoom = 1; panX = 0; panY = 0" class="reset-zoom">
+        Reset View
+      </button>
     </div>
 
     <div v-if="result" class="result">
@@ -376,13 +417,28 @@ input[type="number"] {
   font-weight: bold;
 }
 
+.graph-container {
+  width: 100%;
+  height: 600px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
 .graph-container text {
   font-family: var(--font);
   font-size: 12px;
 }
 
+.graph-container svg {
+  cursor: grab;
+}
+
+.graph-container svg:active {
+  cursor: grabbing;
+}
+
 .graph-container g {
-  transition: transform 0.4s ease;
+  will-change: transform;
 }
 
 .graph-container rect {
